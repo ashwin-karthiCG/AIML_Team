@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>iRAG by ElevAIte - Advanced AI RAG Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    :root {
+      /* iOPEX Brand Colors */
+      --iopex-primary: #F26F21;
+      --iopex-primary-dark: #D85D1A;
+      --iopex-primary-light: #F4824A;
+      --iopex-secondary: #FF8C42;
+      --iopex-accent: #FFB366;
+      
+      /* Dark Theme Colors */
+      --bg-primary: #0A0B0D;
+      --bg-secondary: #111318;
+      --bg-tertiary: #1A1D23;
+      --bg-quaternary: #23272E;
+      --bg-surface: #2A2F38;
+      
+      /* Light Theme Colors */
+      --bg-light-primary: #FFFFFF;
+      --bg-light-secondary: #F8FAFC;
+      --bg-light-tertiary: #F1F5F9;
+      --bg-light-quaternary: #E2E8F0;
+      --bg-light-surface: #CBD5E1;
+      
+      /* Text Colors */
+      --text-primary: #FFFFFF;
+      --text-secondary: #B4BCD0;
+      --text-tertiary: #8B95A7;
+      --text-muted: #64748B;
+      
+      /* Light Text Colors */
+      --text-light-primary: #1E293B;
+      --text-light-secondary: #475569;
+      --text-light-tertiary: #64748B;
+      --text-light-muted: #94A3B8;
+      
+      /* Border Colors */
+      --border-primary: #2A2F38;
+      --border-secondary: #374151;
+      --border-accent: var(--iopex-primary);
+      
+      /* Glass Effect */
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      
+      /* Shadows */
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      --shadow-glow: 0 0 20px rgba(242, 111, 33, 0.3);
+    }
+    
+    [data-theme="light"] {
+      --bg-primary: var(--bg-light-primary);
+      --bg-secondary: var(--bg-light-secondary);
+      --bg-tertiary: var(--bg-light-tertiary);
+      --bg-quaternary: var(--bg-light-quaternary);
+      --bg-surface: var(--bg-light-surface);
+      --text-primary: var(--text-light-primary);
+      --text-secondary: var(--text-light-secondary);
+      --text-tertiary: var(--text-light-tertiary);
+      --text-muted: var(--text-light-muted);
+      --glass-bg: rgba(255, 255, 255, 0.8);
+      --glass-border: rgba(0, 0, 0, 0.1);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      font-weight: 400;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-x: hidden;
+    }
+    
+    /* Advanced Header */
+    .header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 1rem 0;
+    }
+    
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--iopex-primary), var(--iopex-secondary));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-glow);
+      animation: pulse 3s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { box-shadow: var(--shadow-glow); }
+      50% { box-shadow: 0 0 30px rgba(242, 111, 33, 0.5); }
+    }
+    
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .brand-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--iopex-primary), var(--iopex-accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .brand-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .theme-toggle:hover {
+      background: var(--bg-quaternary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    /* Advanced Navigation */
+    .nav-tabs {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    
+    .nav-tab {
+      padding: 0.875rem 1.5rem;
+      border-radius: 16px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+    
+    .nav-tab:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+    
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--iopex-primary), var(--iopex-secondary));
+      color: white;
+      box-shadow: var(--shadow-glow);
+    }
+    
+    .nav-tab.active::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 16px;
+      padding: 1px;
+      background: linear-gradient(135deg, var(--iopex-primary), var(--iopex-accent));
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      -webkit-mask-composite: xor;
+    }
+    
+    /* Main Content */
+    .main-container {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+    
+    .tab-content {
+      display: none;
+      animation: fadeInUp 0.5s ease-out;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Bento Grid Layout (2025 Trend) */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    
+    .bento-item {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .bento-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--iopex-primary), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .bento-item:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+      border-color: var(--iopex-primary);
+    }
+    
+    .bento-item:hover::before {
+      opacity: 1;
+    }
+    
+    .bento-item-large {
+      grid-column: span 2;
+    }
+    
+    .bento-item-tall {
+      grid-row: span 2;
+    }
+    
+    /* Upload Area with Glass Morphism */
+    .upload-zone {
+      border: 2px dashed var(--border-secondary);
+      border-radius: 20px;
+      padding: 3rem;
+      text-align: center;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .upload-zone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--iopex-primary), var(--iopex-accent));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      border-radius: 20px;
+    }
+    
+    .upload-zone:hover {
+      border-color: var(--iopex-primary);
+      transform: scale(1.02);
+    }
+    
+    .upload-zone:hover::before {
+      opacity: 0.1;
+    }
+    
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--iopex-primary), var(--iopex-accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+    }
+    
+    .form-control, .form-select {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--iopex-primary);
+      box-shadow: 0 0 0 3px rgba(242, 111, 33, 0.1);
+      background: var(--bg-quaternary);
+    }
+    
+    /* Advanced Buttons */
+    .btn {
+      padding: 0.875rem 1.5rem;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--iopex-primary), var(--iopex-secondary));
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-xl), var(--shadow-glow);
+    }
+    
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-primary);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--bg-quaternary);
+      transform: translateY(-1px);
+    }
+    
+    /* File List with Advanced Cards */
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .file-item {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .file-item:hover {
+      transform: translateX(4px);
+      border-color: var(--iopex-primary);
+    }
+    
+    .file-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--iopex-primary), var(--iopex-accent));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.25rem;
+    }
+    
+    .file-info {
+      flex: 1;
+    }
+    
+    .file-name {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    
+    .file-meta {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+    
+    .status-badge {
+      padding: 0.375rem 0.875rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+    
+    .status-processed {
+      background: rgba(34, 197, 94, 0.2);
+      color: #22C55E;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    
+    .status-processing {
+      background: rgba(251, 191, 36, 0.2);
+      color: #FBBF24;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    
+    .status-pending {
+      background: rgba(239, 68, 68, 0.2);
+      color: #EF4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    
+    /* Dashboard Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    
+    .stat-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--iopex-primary), var(--iopex-accent));
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover::before {
+      transform: scaleX(1);
+    }
+    
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--iopex-primary), var(--iopex-accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-top: 0.5rem;
+    }
+    
+    /* Query Interface */
+    .query-container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2rem;
+    }
+    
+    .query-input {
+      width: 100%;
+      min-height: 120px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-radius: 16px;
+      padding: 1rem;
+      color: var(--text-primary);
+      resize: vertical;
+      font-family: inherit;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+    
+    .query-response {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+      min-height: 100px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+    
+    /* Charts Container */
+    .chart-container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem;
+      height: 400px;
+    }
+    
+    /* Loading Animation */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(242, 111, 33, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--iopex-primary);
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header-content {
+        padding: 0 1rem;
+      }
+      
+      .nav-tabs {
+        padding: 0 1rem;
+        flex-wrap: wrap;
+      }
+      
+      .main-container {
+        padding: 0 1rem;
+      }
+      
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .bento-item-large,
+      .bento-item-tall {
+        grid-column: span 1;
+        grid-row: span 1;
+      }
+      
+      .brand-title {
+        font-size: 1.25rem;
+      }
+      
+      .upload-zone {
+        padding: 2rem 1rem;
+      }
+    }
+    
+    /* Micro-interactions */
+    .interactive-element {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .interactive-element:hover {
+      transform: translateY(-2px);
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--iopex-primary);
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--iopex-primary-dark);
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <!-- Advanced Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo-section">
+        <div class="logo">
+          <i class="fas fa-brain" style="color: white; font-size: 1.5rem;"></i>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">iRAG by ElevAIte</div>
+          <div class="brand-subtitle">Powered by iOPEX Technologies</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+          <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Advanced Navigation -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('upload')" data-tab="upload">
+        <i class="fas fa-cloud-upload-alt"></i>
+        Upload
+      </button>
+      <button class="nav-tab" onclick="showTab('config')" data-tab="config">
+        <i class="fas fa-cogs"></i>
+        Configuration
+      </button>
+      <button class="nav-tab" onclick="showTab('dashboard')" data-tab="dashboard">
+        <i class="fas fa-chart-line"></i>
+        Dashboard
+      </button>
+      <button class="nav-tab" onclick="showTab('query')" data-tab="query">
+        <i class="fas fa-search"></i>
+        Query Interface
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+    <!-- Upload Tab -->
+    <div id="tab-upload" class="tab-content active">
+      <div class="bento-grid">
+        <div class="bento-item bento-item-large">
+          <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-icon">
+              <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <h3 style="margin-bottom: 0.5rem; font-weight: 600;">Upload Your Documents</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">Drag & drop or click to select PDF/CSV files</p>
+            <input type="file" id="fileInput" multiple accept=".pdf,.csv" style="display:none" onchange="handleFiles(this.files)" />
+            <button class="btn btn-primary">
+              <i class="fas fa-plus"></i>
+              Choose Files
+            </button>
+          </div>
+        </div>
+        
+        <div class="bento-item">
+          <h3 style="margin-bottom: 1.5rem; font-weight: 600;">Processing Actions</h3>
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <button class="btn btn-primary" onclick="processFiles()">
+              <i class="fas fa-play"></i>
+              Process Files
+            </button>
+            <button class="btn btn-secondary">
+              <i class="fas fa-sync"></i>
+              Refresh Status
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bento-item">
+        <h3 style="margin-bottom: 1.5rem; font-weight: 600;">Uploaded Files</h3>
+        <div class="file-list" id="filesList">
+          <!-- Files will be populated here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuration Tab -->
+    <div id="tab-config" class="tab-content">
+      <div class="bento-grid">
+        <div class="bento-item">
+          <h3 style="margin-bottom: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-robot" style="color: var(--iopex-primary);"></i>
+            AI Provider
+          </h3>
+          <div class="form-group">
+            <label class="form-label">Select AI Model</label>
+            <select class="form-select" id="aiProvider">
+              <option value="openai_gpt4">OpenAI GPT-4</option>
+              <option value="openai_gpt35">OpenAI GPT-3.5</option>
+              <option value="claude_3">Anthropic Claude 3</option>
+              <option value="huggingface_local">Hugging Face (Local)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">API Key</label>
+            <input type="password" class="form-control" id="apiKey" placeholder="Enter your API key">
+          </div>
+        </div>
+
+        <!-- AI Provider Configuration with Gemini -->
+<div class="bento-item">
+  <h3 style="margin-bottom: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+    <i class="fas fa-robot" style="color: var(--iopex-primary);"></i>
+    AI Provider
+  </h3>
+  <div class="form-group">
+    <label class="form-label">Select AI Model</label>
+    <select class="form-select" id="aiProvider">
+      <option value="openai_gpt4">OpenAI GPT-4</option>
+      <option value="openai_gpt35">OpenAI GPT-3.5</option>
+      <option value="claude_3">Anthropic Claude 3</option>
+      <option value="gemini_2_5_flash" selected>Google Gemini 2.5 Flash ⚡</option>
+      <option value="gemini_2_5_pro">Google Gemini 2.5 Pro 🧠</option>
+      <option value="gemini_2_0_flash">Google Gemini 2.0 Flash</option>
+      <option value="huggingface_local">Hugging Face (Local)</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label class="form-label">API Key</label>
+    <input type="password" class="form-control" id="apiKey" placeholder="Enter your API key">
+    <small style="color: var(--text-tertiary); font-size: 0.75rem; margin-top: 0.25rem; display: block;">
+      Get your Gemini API key from <a href="https://aistudio.google.com" target="_blank" style="color: var(--iopex-primary);">Google AI Studio</a>
+    </small>
+  </div>
+  
+  <!-- Gemini-specific settings -->
+  <div id="gemini-settings" style="margin-top: 1rem;">
+    <div class="form-group">
+      <label class="form-label">Temperature</label>
+      <input type="range" class="form-control" id="geminiTemperature" min="0" max="1" step="0.1" value="0.7">
+      <small style="color: var(--text-tertiary); font-size: 0.75rem;">Controls randomness: 0 = focused, 1 = creative</small>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Max Output Tokens</label>
+      <input type="number" class="form-control" id="geminiMaxTokens" value="1000" min="100" max="8000">
+    </div>
+  </div>
+  
+  <button class="btn btn-secondary" onclick="testAIConnection()" style="margin-top: 1rem;">
+    <i class="fas fa-flask"></i>
+    Test Connection
+  </button>
+  <div id="connectionStatus" style="margin-top: 0.5rem; font-size: 0.875rem;"></div>
+</div>
+
+        <div class="bento-item">
+          <h3 style="margin-bottom: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-cut" style="color: var(--iopex-primary);"></i>
+            Chunking Strategy
+          </h3>
+          <div class="form-group">
+            <label class="form-label">Method</label>
+            <select class="form-select" id="chunkingMethod">
+              <option value="fixed_size">Fixed Size</option>
+              <option value="semantic">Semantic Chunking</option>
+              <option value="sentence_based">Sentence-Based</option>
+              <option value="paragraph_based">Paragraph-Based</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Chunk Size</label>
+            <input type="number" class="form-control" id="chunkSize" value="500" min="100" max="2000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Overlap</label>
+            <input type="number" class="form-control" id="chunkOverlap" value="50" min="0" max="500">
+          </div>
+        </div>
+
+        <div class="bento-item">
+          <h3 style="margin-bottom: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-vector-square" style="color: var(--iopex-primary);"></i>
+            Embeddings
+          </h3>
+          <div class="form-group">
+            <label class="form-label">Model</label>
+            <select class="form-select" id="embeddingModel">
+              <option value="openai_ada_002">OpenAI Ada-002</option>
+              <option value="sentence_transformers">Sentence Transformers</option>
+              <option value="huggingface_bert">Hugging Face BERT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bento-item">
+          <h3 style="margin-bottom: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-database" style="color: var(--iopex-primary);"></i>
+            Vector Database
+          </h3>
+          <div class="form-group">
+            <label class="form-label">Database</label>
+            <select class="form-select" id="vectorDB">
+              <option value="faiss">FAISS</option>
+              <option value="chroma">ChromaDB</option>
+              <option value="pinecone">Pinecone</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div style="text-align: center; margin-top: 2rem;">
+        <button class="btn btn-primary" onclick="saveConfiguration()" style="padding: 1rem 2rem; font-size: 1rem;">
+          <i class="fas fa-save"></i>
+          Save Configuration
+        </button>
+      </div>
+      <div id="configStatus" style="margin-top: 1rem; text-align: center;"></div>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="tab-dashboard" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="totalFiles">0</div>
+          <div class="stat-label">Files Processed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalQueries">0</div>
+          <div class="stat-label">Queries Executed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalVectors">0</div>
+          <div class="stat-label">Vectors Stored</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="avgResponseTime">0</div>
+          <div class="stat-label">Avg Response (s)</div>
+        </div>
+      </div>
+      
+      <div class="bento-grid">
+        <div class="bento-item bento-item-large">
+          <h3 style="margin-bottom: 1rem; font-weight: 600;">File Type Distribution</h3>
+          <div class="chart-container">
+            <canvas id="fileTypesChart"></canvas>
+          </div>
+        </div>
+        
+        <div class="bento-item">
+          <h3 style="margin-bottom: 1rem; font-weight: 600;">Query Performance</h3>
+          <div class="chart-container">
+            <canvas id="queryChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Query Tab -->
+    <div id="tab-query" class="tab-content">
+      <div class="query-container">
+        <h2 style="margin-bottom: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+          <i class="fas fa-comments" style="color: var(--iopex-primary);"></i>
+          Query Your Documents
+        </h2>
+        <textarea class="query-input" id="queryInput" placeholder="Ask anything about your uploaded documents..."></textarea>
+        <div style="margin: 1.5rem 0;">
+          <button class="btn btn-primary" onclick="submitQuery()" style="padding: 1rem 2rem;">
+            <i class="fas fa-paper-plane"></i>
+            Submit Query
+          </button>
+        </div>
+        <div class="query-response" id="queryResponse">
+          Your intelligent answer will appear here...
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentTheme = 'dark';
+    let uploadedFiles = [];
+    let dashboardData = {};
+
+    // Theme Toggle
+    function toggleTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.body.setAttribute('data-theme', currentTheme);
+      document.getElementById('theme-icon').className = currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+
+    // Tab Navigation
+    function showTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      // Remove active class from all nav tabs
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      // Show selected tab
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+      
+      if (tabName === 'dashboard') {
+        loadDashboard();
+      }
+    }
+
+    // File Handling
+    async function handleFiles(files) {
+      const formData = new FormData();
+      for (let file of files) {
+        formData.append('files', file);
+      }
+      
+      try {
+        const response = await fetch('http://localhost:8000/upload/', {
+          method: 'POST',
+          body: formData
+        });
+        const result = await response.json();
+        
+        for (let file of files) {
+          uploadedFiles.push({
+            name: file.name,
+            size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
+            type: file.name.split('.').pop().toLowerCase(),
+            status: 'uploaded',
+            uploadTime: new Date().toLocaleString()
+          });
+        }
+        renderFilesList();
+        showToast('Files uploaded successfully!', 'success');
+      } catch (error) {
+        showToast('Upload failed: ' + error.message, 'error');
+      }
+    }
+
+    async function processFiles() {
+      try {
+        const response = await fetch('http://localhost:8000/processing/process', {
+          method: 'POST'
+        });
+        const result = await response.json();
+        
+        uploadedFiles.forEach(file => {
+          file.status = 'processed';
+        });
+        renderFilesList();
+        showToast('Files processed successfully!', 'success');
+      } catch (error) {
+        showToast('Processing failed: ' + error.message, 'error');
+      }
+    }
+
+    function renderFilesList() {
+      const container = document.getElementById('filesList');
+      if (uploadedFiles.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 2rem;">No files uploaded yet</p>';
+        return;
+      }
+      
+      container.innerHTML = uploadedFiles.map(file => `
+        <div class="file-item interactive-element">
+          <div class="file-icon">
+            <i class="fas ${file.type === 'pdf' ? 'fa-file-pdf' : 'fa-table'}"></i>
+          </div>
+          <div class="file-info">
+            <div class="file-name">${file.name}</div>
+            <div class="file-meta">${file.type.toUpperCase()} • ${file.size} • ${file.uploadTime}</div>
+          </div>
+          <div class="status-badge status-${file.status}">${file.status}</div>
+        </div>
+      `).join('');
+    }
+
+    // Configuration
+    // Enhanced configuration with Gemini support
+async function saveConfiguration() {
+    const config = {
+        ai_provider: document.getElementById('aiProvider').value,
+        chunking_method: document.getElementById('chunkingMethod').value,
+        chunk_size: parseInt(document.getElementById('chunkSize').value),
+        chunk_overlap: parseInt(document.getElementById('chunkOverlap').value),
+        embedding_model: document.getElementById('embeddingModel').value,
+        vector_db: document.getElementById('vectorDB').value,
+        
+        // API Keys
+        openai_api_key: null,
+        anthropic_api_key: null,
+        gemini_api_key: null,
+        
+        // Gemini-specific settings
+        gemini_temperature: parseFloat(document.getElementById('geminiTemperature').value),
+        gemini_max_output_tokens: parseInt(document.getElementById('geminiMaxTokens').value)
+    };
+
+    // Set the appropriate API key based on provider
+    const provider = config.ai_provider;
+    const apiKey = document.getElementById('apiKey').value;
+    
+    if (provider.startsWith('openai')) {
+        config.openai_api_key = apiKey;
+    } else if (provider.startsWith('claude')) {
+        config.anthropic_api_key = apiKey;
+    } else if (provider.startsWith('gemini')) {
+        config.gemini_api_key = apiKey;
+    }
+
+    try {
+        const response = await fetch('http://localhost:8000/config/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(config)
+        });
+        const result = await response.json();
+        showToast('Configuration saved successfully! 🚀', 'success');
+    } catch (error) {
+        showToast('Failed to save configuration: ' + error.message, 'error');
+    }
+}
+
+// Test AI connection
+async function testAIConnection() {
+    const statusDiv = document.getElementById('connectionStatus');
+    statusDiv.innerHTML = '<div class="loading"></div> Testing connection...';
+    
+    try {
+        const response = await fetch('http://localhost:8000/config/test-connection', {
+            method: 'POST'
+        });
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            statusDiv.innerHTML = `<span style="color: #22C55E;">✅ ${result.message}</span>`;
+            if (result.test_response) {
+                statusDiv.innerHTML += `<br><small style="color: var(--text-tertiary);">${result.test_response}</small>`;
+            }
+        } else {
+            statusDiv.innerHTML = `<span style="color: #EF4444;">❌ ${result.message}</span>`;
+        }
+    } catch (error) {
+        statusDiv.innerHTML = `<span style="color: #EF4444;">❌ Connection failed: ${error.message}</span>`;
+    }
+}
+
+// Show/hide Gemini-specific settings
+document.getElementById('aiProvider').addEventListener('change', function() {
+    const geminiSettings = document.getElementById('gemini-settings');
+    const isGemini = this.value.startsWith('gemini');
+    geminiSettings.style.display = isGemini ? 'block' : 'none';
+});
+
+    // Query
+    async function submitQuery() {
+      const query = document.getElementById('queryInput').value;
+      if (!query.trim()) {
+        showToast('Please enter a query', 'warning');
+        return;
+      }
+
+      const responseDiv = document.getElementById('queryResponse');
+      responseDiv.innerHTML = '<div class="loading"></div> Processing your query...';
+
+      try {
+        const response = await fetch('http://localhost:8000/query/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: query })
+        });
+        const result = await response.json();
+        responseDiv.innerHTML = result.answer;
+      } catch (error) {
+        responseDiv.innerHTML = 'Query failed: ' + error.message;
+        showToast('Query failed', 'error');
+      }
+    }
+
+    // Dashboard
+    async function loadDashboard() {
+      try {
+        const response = await fetch('http://localhost:8000/analytics/dashboard');
+        dashboardData = await response.json();
+        
+        document.getElementById('totalFiles').textContent = dashboardData.processing_stats.total_files;
+        document.getElementById('totalQueries').textContent = dashboardData.query_stats.total_queries;
+        document.getElementById('totalVectors').textContent = dashboardData.embedding_stats.total_vectors;
+        document.getElementById('avgResponseTime').textContent = dashboardData.query_stats.avg_response_time;
+        
+        renderCharts();
+      } catch (error) {
+        console.error('Failed to load dashboard data:', error);
+      }
+    }
+
+    function renderCharts() {
+      // File Types Chart
+      const ctx1 = document.getElementById('fileTypesChart').getContext('2d');
+      new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(dashboardData.processing_stats.file_types),
+          datasets: [{
+            data: Object.values(dashboardData.processing_stats.file_types),
+            backgroundColor: ['#F26F21', '#FF8C42', '#FFB366', '#FFC999']
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: getComputedStyle(document.documentElement).getPropertyValue('--text-primary')
+              }
+            }
+          }
+        }
+      });
+
+      // Query Performance Chart
+      const ctx2 = document.getElementById('queryChart').getContext('2d');
+      new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Successful', 'Failed'],
+          datasets: [{
+            data: [
+              dashboardData.query_stats.successful_queries,
+              dashboardData.query_stats.failed_queries
+            ],
+            backgroundColor: ['#22C55E', '#EF4444']
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              ticks: {
+                color: getComputedStyle(document.documentElement).getPropertyValue('--text-primary')
+              }
+            },
+            y: {
+              ticks: {
+                color: getComputedStyle(document.documentElement).getPropertyValue('--text-primary')
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+    }
+
+    // Toast Notifications
+    function showToast(message, type) {
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        z-index: 10000;
+        animation: slideIn 0.3s ease-out;
+        box-shadow: var(--shadow-xl);
+      `;
+      
+      const icon = type === 'success' ? '✓' : type === 'error' ? '✗' : '⚠';
+      toast.innerHTML = `<span style="margin-right: 0.5rem;">${icon}</span>${message}`;
+      
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease-in';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Add slide animations
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Initialize
+    showTab('upload');
+    renderFilesList();
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  rag-backend:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/uploaded_files:/app/uploaded_files
+      - ./backend/vector_store:/app/vector_store
+      - ./backend/chroma_db:/app/chroma_db
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  rag-frontend:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - rag-backend
+    restart: unless-stopped

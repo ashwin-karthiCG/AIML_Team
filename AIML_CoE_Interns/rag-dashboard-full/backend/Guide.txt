@@ -1,0 +1,24 @@
+13. Running Instructions
+Method 1: Docker Compose (Recommended)
+bash
+# 1. Set environment variables
+cp .env.example .env
+# Edit .env with your API keys
+
+# 2. Build and run
+docker-compose up --build
+
+# Access:
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:8000
+# API Docs: http://localhost:8000/api/docs
+Method 2: Manual Setup
+bash
+# Backend
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# Frontend (separate terminal)
+cd frontend
+python -m http.server 3000
